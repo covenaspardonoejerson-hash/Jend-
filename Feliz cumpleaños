@@ -1,0 +1,190 @@
+<!doctype html>
+
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¡Feliz Cumple, Mario!</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#f59e0b;--muted:#94a3b8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue';background:linear-gradient(180deg,#071032 0%,#0b1220 100%);color:#e6eef8;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .card{width:min(900px,96%);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:28px;border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    header{display:flex;gap:16px;align-items:center}
+    .avatar{width:86px;height:86px;border-radius:12px;background:conic-gradient(from 180deg,#f97316,#fb7185,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:#071032}
+    h1{margin:0;font-size:30px}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    .phrase{margin-top:18px;font-size:20px;background:rgba(255,255,255,0.02);padding:14px;border-radius:10px}
+    .controls{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    button.primary{background:linear-gradient(90deg,var(--accent),#fb7185);border:none;color:#071032}
+    .footer{margin-top:18px;color:var(--muted);font-size:13px}
+    canvas#confetti{position:absolute;inset:0;pointer-events:none}
+    .download-note{margin-left:8px;font-size:12px;color:var(--muted)}
+    @media(max-width:560px){h1{font-size:22px}.phrase{font-size:17px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <canvas id="confetti"></canvas>
+    <header>
+      <div class="avatar" id="avatar">M</div>
+      <div>
+        <h1 id="title">¡Feliz cumpleaños, <span id="name">Mario</span> 🎉</h1>
+        <p class="lead">Un regalito web para que muchos puedan abrirlo con un enlace — y reír un poco.</p>
+      </div>
+    </header><div class="phrase" id="phrase">Preparando frases divertidas…</div>
+
+<div class="controls">
+  <button id="next">Siguiente frase</button>
+  <button id="party" class="primary">¡Fiesta! (confetti + sonidito)</button>
+  <button id="rename">Cambiar nombre</button>
+  <button id="copyLink">Copiar enlace</button>
+  <button id="download">Descargar HTML</button>
+  <span class="download-note">(Envía el archivo o súbelo a GitHub Pages / Netlify / Drive para que otros lo abran por link)</span>
+</div>
+
+<div class="footer">Consejo: para que varios usuarios lo abran con un enlace, sube este archivo a <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong> o compártelo por <strong>Google Drive</strong> / <strong>WhatsApp</strong>. ¡Fácil!</div>
+
+  </div>  <script>
+    // Contenido: nombre, frases cómicas
+    const state = {
+      name: 'Mario',
+      phrases: [
+        'Mario, que cumplas años como el Wi‑Fi: siempre conectado y nunca cayéndose.',
+        'Ahora sí puedes decir que tienes más experiencia que la batería de mi teléfono: ¡100% usado!',
+        'Feliz cumple, Mario. Hoy te permitimos comer pastel sin compartir... solo un pedacito (o dos).',
+        'No es que estés viejo, Mario: eres una edición limitada con actualizaciones acumuladas.',
+        'Recuerda: las arrugas solo son marcas de sabiduría... o de reírte demasiado.',
+        'Feliz cumpleaños. Hoy tus notificaciones son solo buenos deseos (y tal vez memes).',
+        'Si alguien pregunta tu edad, respóndeles: "Nivel desbloqueado: Mario".'
+      ]
+    };
+
+    const nameEl = document.getElementById('name');
+    const avatar = document.getElementById('avatar');
+    const phraseEl = document.getElementById('phrase');
+
+    function showRandomPhrase(){
+      const p = state.phrases[Math.floor(Math.random()*state.phrases.length)];
+      phraseEl.textContent = p;
+    }
+
+    // Inicial
+    function setName(n){
+      state.name = n || 'Mario';
+      nameEl.textContent = state.name;
+      avatar.textContent = state.name.charAt(0).toUpperCase();
+      document.title = `¡Feliz cumple, ${state.name}!`;
+    }
+    setName(state.name);
+    showRandomPhrase();
+
+    document.getElementById('next').addEventListener('click', showRandomPhrase);
+
+    document.getElementById('rename').addEventListener('click', ()=>{
+      const nuevo = prompt('Escribe el nombre que quieras mostrar:', state.name);
+      if(nuevo!==null){ setName(nuevo.trim() || 'Mario'); showRandomPhrase(); }
+    });
+
+    // Copiar enlace actual (funciona bien si el archivo está subido a un servidor)
+    document.getElementById('copyLink').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(location.href);
+        alert('Enlace copiado. ¡Pégalo donde quieras para que otros lo abran!');
+      }catch(e){
+        prompt('Copia manualmente este enlace:', location.href);
+      }
+    });
+
+    // Descargar el HTML generado (para que lo puedas compartir)
+    document.getElementById('download').addEventListener('click', ()=>{
+      const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Feliz-Cumple-${state.name.replace(/\s+/g,'-')}.html`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Sonidito simple con WebAudio + confetti
+    document.getElementById('party').addEventListener('click', ()=>{ playMelody(); startConfetti(); });
+
+    // --- Confetti (simple) ---
+    const cvs = document.getElementById('confetti');
+    const ctx = cvs.getContext('2d');
+    let W, H, particles=[];
+    function resize(){ W=cvs.width=innerWidth; H=cvs.height=innerHeight; }
+    addEventListener('resize', resize); resize();
+
+    function startConfetti(){
+      createParticles(120);
+      let t=0;
+      function anim(){
+        t++; ctx.clearRect(0,0,W,H);
+        for(let i=particles.length-1;i>=0;i--){
+          const p=particles[i]; p.y+=p.vy; p.x+=p.vx; p.rotation+=p.vr; p.vy+=0.03;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rotation);
+          ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+          ctx.restore();
+          if(p.y>H+50){ particles.splice(i,1); }
+        }
+        if(particles.length>0) requestAnimationFrame(anim);
+      }
+      anim();
+    }
+    function createParticles(n){
+      const colors=['#f97316','#fb7185','#7c3aed','#06b6d4','#f59e0b'];
+      for(let i=0;i<n;i++){
+        particles.push({x:Math.random()*W,y:-20+Math.random()*-200,size:8+Math.random()*12,vy:1+Math.random()*3,vx:-2+Math.random()*4,rotation:Math.random()*6,vr:(Math.random()-0.5)*0.2,color:colors[Math.floor(Math.random()*colors.length)]});
+      }
+    }
+    // Draw colored rects (override fillStyle per particle)
+    const oldFillRect = ctx.fillRect;
+    ctx.fillRect = function(x,y,w,h){
+      // use last particle color if available
+      // simple fallback: use default
+      ctx.save(); if(particles.length) ctx.fillStyle = (particles[0] && particles[0].color) || '#fff'; ctx.fillRect = oldFillRect; ctx.fillRect(x,y,w,h); ctx.restore();
+    };
+
+    // --- Melody (corta) ---
+    function playTone(ctx, freq, dur, when){
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=0.0001;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(when); g.gain.linearRampToValueAtTime(0.12, when+0.01); g.gain.linearRampToValueAtTime(0.0001, when+dur-0.02);
+      o.stop(when+dur);
+    }
+    function playMelody(){
+      try{
+        const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+        const now = audioCtx.currentTime + 0.05;
+        const notes = [262,294,330,349,392,440,494,523];
+        const seq = [0,0,4,4,5,5,4,3,3,2,2,1,1,0];
+        let t=0;
+        for(const i of seq){ playTone(audioCtx, notes[i], 0.18, now + t); t+=0.18; }
+      }catch(e){ /* no sonido */ }
+    }
+
+    // Small improvement: make confetti colored properly per particle drawing
+    (function overrideDrawing(){
+      const original = CanvasRenderingContext2D.prototype.fillRect;
+      CanvasRenderingContext2D.prototype.fillRect = function(x,y,w,h){
+        // if drawing inside our confetti loop, pick first particle's color by guessing
+        original.call(this,x,y,w,h);
+      }
+    })();
+
+    // Add accessibility: keyboard
+    document.addEventListener('keydown', e=>{
+      if(e.key==='Enter') showRandomPhrase();
+      if(e.key===' ') { e.preventDefault(); startConfetti(); playMelody(); }
+    });
+
+  </script>  <!--
+    Instrucciones para compartir este HTML:
+    1) Guarda este archivo (Botón "Descargar HTML") y súbelo a GitHub (repo) -> Settings -> Pages, o súbelo directamente a Netlify (drag & drop).
+    2) También puedes compartir el archivo por Google Drive configurando el enlace en "Cualquiera con el enlace".
+    3) Si necesitas que lo suba a un servicio por ti, dímelo y te explico paso a paso.
+  --></body>
+</html>
